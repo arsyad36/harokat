@@ -9,18 +9,45 @@ content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable
 <link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
 
 <style>
+:root{
+  --bg:#08101c;
+  --bg-glow:#0f2a33;
+  --paper:#0c1626;
+  --paper-line:rgba(148,174,200,.09);
+  --key:#16223a;
+  --key-top:#1c2b47;
+  --key-edge:#0a1222;
+  --key-border:#26375a;
+  --ink:#e8eef7;
+  --muted:#8fa3bf;
+  --accent:#2ef5c5;
+  --danger:#ff8a9a;
+}
+
 *{
+  box-sizing:border-box;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
+html{ background:var(--bg); }
+
 body{
-  font-family: system-ui, sans-serif;
-  background:#0f172a;
-  color:#e5e7eb;
+  margin:0;
+  min-height:100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(120% 60% at 50% -10%, var(--bg-glow) 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink);
   display:flex;
   justify-content:center;
-  padding:16px;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    16px
+    max(24px, env(safe-area-inset-bottom));
+  -webkit-user-select:none;
+  user-select:none;
 }
 
 .app{
@@ -28,10 +55,46 @@ body{
   max-width:480px;
 }
 
+/* JUDUL */
+.head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  margin:2px 4px 14px;
+}
+.head h1{
+  margin:0;
+  font-family:'Amiri', serif;
+  font-weight:400;
+  font-size:28px;
+  letter-spacing:.2px;
+  color:var(--ink);
+}
+.head h1 i{
+  font-style:normal;
+  color:var(--accent);
+}
+.head small{
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* EDITOR */
 .editor{
-  background:#020617;
-  border-radius:16px;
-  padding:16px;
+  position:relative;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 56px,
+      var(--paper-line) 56px,
+      var(--paper-line) 57px
+    ),
+    var(--paper);
+  background-attachment: local;
+  border:1px solid #1d2c47;
+  border-radius:20px;
+  padding:16px 18px;
   min-height:160px;
   max-height:260px;           /* 🔒 tinggi tetap */
   overflow-y:auto;            /* 📜 scroll internal */
@@ -40,14 +103,27 @@ body{
   direction:rtl;
   line-height:1.9;
   word-wrap:break-word;
+  color:#f4f8fc;
+  box-shadow:
+    inset 0 2px 14px rgba(0,0,0,.45),
+    0 0 0 1px rgba(46,245,197,.03),
+    0 18px 40px -22px rgba(46,245,197,.18);
+  -webkit-user-select:text;
+  user-select:text;
+  scrollbar-width:thin;
+  scrollbar-color:#27385c transparent;
 }
+
+.editor::-webkit-scrollbar{ width:6px; }
+.editor::-webkit-scrollbar-thumb{ background:#27385c; border-radius:6px; }
 
 .editor span{ white-space:pre; }
 
 .active-char{
   text-decoration:underline;
-  text-decoration-color:#2ef5c5;
+  text-decoration-color:var(--accent);
   text-decoration-thickness:2px;
+  text-underline-offset:6px;
   animation:fade .25s ease;
 }
 
@@ -57,18 +133,22 @@ body{
   display:inline-block;
   width:2px;
   height:1.25em;
-  background:#2ef5c5;
+  background:var(--accent);
+  box-shadow:0 0 8px rgba(46,245,197,.7);
+  border-radius:2px;
   animation:blink 1s steps(1) infinite;
   margin:0 1px;
+  vertical-align:middle;
 }
 
 @keyframes blink{50%{opacity:0;}}
 
+/* PANEL TOMBOL */
 .panel,
 .tools{
   display:grid;
-  gap:10px;
-  margin-top:14px;
+  gap:9px;
+  margin-top:12px;
 }
 
 .panel{
@@ -77,22 +157,91 @@ body{
 
 .tools{
   grid-template-columns:repeat(6,1fr);
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px dashed #22314f;
 }
 
+/* kelompok harokat diberi alas sendiri */
+.keys{
+  margin-top:16px;
+  padding:12px;
+  border-radius:20px;
+  background:linear-gradient(180deg, #0e1a2e, #0b1424);
+  border:1px solid #1a2946;
+}
+.keys .panel{ margin-top:0; }
+.keys .panel + .panel{ margin-top:9px; }
+
 button{
-  background:#020617;
-  border:1px solid #1e293b;
-  color:#e5e7eb;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg, var(--key-top), var(--key));
+  border:1px solid var(--key-border);
+  border-bottom:3px solid var(--key-edge);
+  color:var(--ink);
   font-size:22px;
-  padding:12px 0;
-  border-radius:12px;
+  padding:0;
+  height:50px;
+  border-radius:14px;
   cursor:pointer;
-  transition:transform .08s ease, background .15s ease;
+  box-shadow:0 6px 12px -8px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05);
+  transition:transform .08s ease, background .15s ease, border-color .15s ease, box-shadow .08s ease;
+}
+
+button svg{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  pointer-events:none;
 }
 
 button:active{
-  background:#1e293b;
-  transform:scale(.92);
+  background:#13203a;
+  border-color:var(--accent);
+  border-bottom-width:1px;
+  transform:translateY(2px);
+  box-shadow:none;
+}
+
+button:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+
+/* tombol navigasi: lebih tenang */
+.nav button{
+  color:var(--muted);
+  height:44px;
+  background:linear-gradient(180deg, #131f36, #101a2e);
+}
+
+/* tombol harokat: tanda tampil di atas tatwil */
+.hk button{
+  font-family:'Amiri', serif;
+  font-size:34px;
+  line-height:1;
+  height:56px;
+  color:#f4f8fc;
+}
+.hk button span{
+  display:block;
+  direction:rtl;
+  padding-top:6px;
+}
+
+/* tombol alat */
+.tools button{ color:var(--muted); height:46px; }
+.tools button.accent{ color:var(--accent); }
+.tools button.danger{ color:var(--danger); }
+
+@media (prefers-reduced-motion:reduce){
+  *{ animation:none !important; transition:none !important; }
 }
 </style>
 </head>
@@ -100,44 +249,53 @@ button:active{
 <body>
 <div class="app">
 
+<div class="head">
+  <h1>Harokat<i>.</i></h1>
+  <small>Editor harokat Arab</small>
+</div>
+
 <div id="editor" class="editor"></div>
 
 <!-- NAVIGASI -->
-<div class="panel">
-  <button onclick="rtlLeft()">⬅</button>
-  <button onclick="wordLeft()">⏮</button>
-  <button onclick="lineUp()">⬆</button>
-  <button onclick="lineDown()">⬇</button>
-  <button onclick="wordRight()">⏭</button>
-  <button onclick="rtlRight()">➡</button>
+<div class="panel nav">
+  <button onclick="rtlLeft()" aria-label="Kursor ke kiri"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button onclick="wordLeft()" aria-label="Kata ke kiri"><svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M11 6l-6 6 6 6"/></svg></button>
+  <button onclick="lineUp()" aria-label="Baris atas"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button onclick="lineDown()" aria-label="Baris bawah"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button onclick="wordRight()" aria-label="Kata ke kanan"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+  <button onclick="rtlRight()" aria-label="Kursor ke kanan"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
 
 <!-- HAROKAT -->
+<div class="keys hk">
 <div class="panel">
-  <button onclick="insertHarokat('َ')">َ</button>
-  <button onclick="insertHarokat('ِ')">ِ</button>
-  <button onclick="insertHarokat('ُ')">ُ</button>
-  <button onclick="insertHarokat('ْ')">ْ</button>
+  <button onclick="insertHarokat('َ')"><span>ـَ</span></button>
+  <button onclick="insertHarokat('ِ')"><span>ـِ</span></button>
+  <button onclick="insertHarokat('ُ')"><span>ـُ</span></button>
+  <button onclick="insertHarokat('ْ')"><span>ـْ</span></button>
 
-  <button onclick="insertHarokat('ً')">ً</button>
-  <button onclick="insertHarokat('ٍ')">ٍ</button>
-  <button onclick="insertHarokat('ٌ')">ٌ</button>
-  <button onclick="insertHarokat('ّ')">ّ</button>
+  <button onclick="insertHarokat('ً')"><span>ـً</span></button>
+  <button onclick="insertHarokat('ٍ')"><span>ـٍ</span></button>
+</div>
+<div class="panel">
+  <button onclick="insertHarokat('ٌ')"><span>ـٌ</span></button>
+  <button onclick="insertHarokat('ّ')"><span>ـّ</span></button>
 
-  <button onclick="insertHarokat('ٰ')">ٰ</button>
-  <button onclick="insertHarokat('ٗ')">ٗ</button>
-  <button onclick="insertHarokat('ٖ')">ٖ</button>
-  <button onclick="insertHarokat('ٓ')">ٓ</button>
+  <button onclick="insertHarokat('ٰ')"><span>ـٰ</span></button>
+  <button onclick="insertHarokat('ٗ')"><span>ـٗ</span></button>
+  <button onclick="insertHarokat('ٖ')"><span>ـٖ</span></button>
+  <button onclick="insertHarokat('ٓ')"><span>ـٓ</span></button>
+</div>
 </div>
 
 <!-- TOOLS -->
 <div class="tools">
-  <button onclick="deleteChar()">⌫</button>
-  <button onclick="pasteText()">📋</button>
-  <button onclick="copyText()">📄</button>
-  <button onclick="clearText()">🗑</button>
-  <button onclick="undo()">↶</button>
-  <button onclick="redo()">↷</button>
+  <button class="danger" onclick="deleteChar()" aria-label="Hapus karakter"><svg viewBox="0 0 24 24"><path d="M20 5H9l-6 7 6 7h11a1 1 0 001-1V6a1 1 0 00-1-1z"/><path d="M13 10l4 4M17 10l-4 4"/></svg></button>
+  <button onclick="pasteText()" aria-label="Tempel"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a1 1 0 011-1h4a1 1 0 011 1v1"/></svg></button>
+  <button class="accent" onclick="copyText()" aria-label="Salin"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/></svg></button>
+  <button onclick="clearText()" aria-label="Kosongkan"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  <button onclick="undo()" aria-label="Urungkan"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+  <button onclick="redo()" aria-label="Ulangi"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
 </div>
 
 </div>
@@ -146,7 +304,7 @@ button:active{
 let text='', cursor=0;
 const editor=document.getElementById('editor');
 const history=[], redoStack=[];
-const HARAKAT=/[ًٌٍَُِْٰٖٗٓ]/, TASDYID='ّ';
+const HARAKAT=/[ًٌٍَُِْٰٖٗٓ]/, TASDYID='ّ';
 
 function saveHistory(){
   history.push({text,cursor});
